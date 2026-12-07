@@ -16,8 +16,6 @@ StructureDefinitions for the target LOOP schema is defined using [FHIR Shorthand
 
 An FML engine is required like [Matchbox](https://ahdis.github.io/matchbox/) (recommended) or [HAPI-FHIR Validator Cli](https://confluence.hl7.org/pages/viewpage.action?pageId=76158820#UsingtheFHIRMappingLanguage-runtransformsjavavalidatorRunTransformsviatheJavaValidatorJar).
 
-**Recommended versions:** Use at least 4.0.1 for Matchbox or later. These releases contain critical performance improvements required to transform large amount of data (see https://github.com/hapifhir/org.hl7.fhir.core/pull/1704 / https://github.com/ahdis/matchbox/pull/362) and corresponding issues [#1703](https://github.com/hapifhir/org.hl7.fhir.core/issues/1703) / [#1699](https://github.com/hapifhir/org.hl7.fhir.core/issues/1699)
-
 ## Matchbox
 * Requires JDK 21 and maven
     * `sudo apt install openjdk-21-jdk`
@@ -56,9 +54,6 @@ rm -rf matchbox/matchbox-server/database
 ## Compile maps / execute transformation
 * POST maps and exectute transformation using REST against local matchbox server:
     * See [transform.http](transform.http)
-
-## Large bundles (HTTP 413)
-Matchbox by default rejects any `$transform` request whose `Content-Length` exceeds 100MB. When single patient bundles exceed 100 MB, raising this limit to e.g. `SERVER_UNDERTOW_MAX_HTTP_POST_SIZE: "1GB"` fixes the issue.
 
 
 # Postprocessing
