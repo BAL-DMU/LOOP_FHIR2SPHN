@@ -77,6 +77,10 @@ matchbox:
     context:
       txServer: n/a
       onlyOneEngine: true
+      # Limits for a single $transform (matchbox >= v5.0.2, 0 = no limit). The matchbox
+      # defaults (1000000 rules / 60000 ms) are too low for large Bundles. See README.md.
+      transformMaxRules: 10000000
+      transformMaxExecutionMillis: 600000
 #      igsPreloaded: ch.fhir.ig.ch-core#4.0.0-ballot
       suppressWarnInfo:
         hl7.fhir.r4.core#4.0.1:

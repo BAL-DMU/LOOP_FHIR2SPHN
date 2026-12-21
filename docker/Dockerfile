@@ -1,7 +1,6 @@
-FROM ghcr.io/ahdis/matchbox:v5.0.0
+FROM ghcr.io/ahdis/matchbox:v5.0.2
 EXPOSE 8080 
 
-# Alpine:
 USER root
 
 # Optional corporate proxy CA: drop your PEM cert at docker/ca.crt to make curl/wget
@@ -18,22 +17,19 @@ RUN install -m 0644 /dev/null /usr/local/share/ca-certificates/corp-ca.crt && \
       keytool -importcert -noprompt -trustcacerts -alias corp-ca \
         -file /tmp/cabuild/ca.crt -keystore "$JH/lib/security/cacerts" -storepass changeit ; \
     fi && rm -rf /tmp/cabuild
-#RUN apk add --no-cache  --no-check-certificate curl wget maven jekyll nodejs npm bash jq \
-#    fontconfig ttf-dejavu freetype-dev ca-certificates
-
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    curl wget maven ruby-full nodejs npm bash jq \
-    fontconfig fonts-dejavu-core libfreetype6-dev ca-certificates \
-    build-essential libffi-dev pkg-config \
-    # ^ build-essential: gcc/make, needed to compile native gem extensions (e.g. ffi)
-    # ^ libffi-dev: provides ffi.h, required by the ffi gem's native extension
-    # ^ pkg-config: used by some gems' extconf.rb to locate library build flags
-    netcat-openbsd \
-    # ^ netcat-openbsd: provides the `nc` binary used by build_maps.sh
+# The matchbox base image is Alpine (since v5.0.2).
+# - bash, curl: used by entrypoint.sh, build_maps.sh and the IG Publisher scripts
+# - netcat-openbsd: `nc -z` in build_maps.sh
+# - build-base, ruby-dev, libffi-dev: compile native gem extensions (e.g. ffi) for jekyll
+# - fontconfig, font-dejavu, freetype: fonts for the IG Publisher
+RUN apk add --no-cache \
+    bash curl jq netcat-openbsd ca-certificates \
+    nodejs npm \
+    ruby-full ruby-dev build-base libffi-dev \
+    fontconfig font-dejavu freetype \
     && update-ca-certificates \
-    && gem install jekyll bundler \
-    && rm -rf /var/lib/apt/lists/*
-    
+    && gem install --no-document jekyll bundler
+
 RUN java --version
 
 

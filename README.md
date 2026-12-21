@@ -56,6 +56,33 @@ rm -rf matchbox/matchbox-server/database
     * See [transform.http](transform.http)
 
 
+## Transform limits (large Bundles)
+Matchbox stops a `$transform` that runs too many rules or takes too long and answers with HTTP 500:
+
+* `The transform ran more than 1000000 rules (groups calling groups too many times?)`
+* `... didn't finish within 60 seconds` 
+
+Both limits can be configured since matchbox v5.0.2:
+
+| Setting (`matchbox.fhir.context.*`) | Environment variable | Matchbox default | Our value |
+|---|---|---|---|
+| `transformMaxRules` | `MATCHBOX_FHIR_CONTEXT_TRANSFORMMAXRULES` | 1000000 | 10000000 |
+| `transformMaxExecutionMillis` | `MATCHBOX_FHIR_CONTEXT_TRANSFORMMAXEXECUTIONMILLIS` | 60000 (1 min) | 600000 (10 min) |
+
+`0` turns a limit off.
+
+
+We are setting higher defaults in the Docker image in [docker/application.yaml](docker/application.yaml). They can be configured per deployment, e.g. in `docker-compose.yml`:
+```yaml
+services:
+  fhir2sphn:
+    environment:
+      - MATCHBOX_FHIR_CONTEXT_TRANSFORMMAXRULES=50000000
+      - MATCHBOX_FHIR_CONTEXT_TRANSFORMMAXEXECUTIONMILLIS=1800000
+```
+For a local matchbox server, edit [with-preload/application.yaml](with-preload/application.yaml).
+
+
 # Postprocessing
 ```bash
 cat temp/result.json  | jq 'walk(if type == "object" then with_entries(.key = (if .key == "reference" then "id" else .key end)) else . end)' | jq 'walk(if type == "object" then with_entries(.key = (if .key != "id" and .key != "iri" and .key != "termid" and .key != "content" and .key != "target_concept" then "sphn:" else "" end ) + .key) else . end)'
