@@ -77,10 +77,22 @@ We are setting higher defaults in the Docker image in [docker/application.yaml](
 services:
   fhir2sphn:
     environment:
-      - MATCHBOX_FHIR_CONTEXT_TRANSFORMMAXRULES=50000000
-      - MATCHBOX_FHIR_CONTEXT_TRANSFORMMAXEXECUTIONMILLIS=1800000
+      MATCHBOX_FHIR_CONTEXT_TRANSFORMMAXRULES: 50000000
+      MATCHBOX_FHIR_CONTEXT_TRANSFORMMAXEXECUTIONMILLIS: 1800000
 ```
 For a local matchbox server, edit [with-preload/application.yaml](with-preload/application.yaml).
+
+## Log level
+Matchbox logs at `INFO` by default. To only show warnings and errors, set the environment variable `LOGGING_LEVEL_ROOT`, e.g. in `docker-compose.yml`:
+```yaml
+services:
+  fhir2sphn:
+    environment:
+      LOGGING_LEVEL_ROOT: WARN
+```
+Recreate the container to apply it (`docker compose up -d`). The `|-INFO in ch.qos.logback...` lines at startup still appear, as they are logged before the log level is applied.
+
+Note: this also hides the `Start transform` and `Using map` messages, which help when debugging a failing `$transform`.
 
 
 # Postprocessing
